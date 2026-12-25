@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('menu-screen').style.display = 'none';
 
     // Initialize and start the game
-    Game.init();
     Game.TimeManager.setMinuteDuration(2);
+    Game.init();
   });
 });

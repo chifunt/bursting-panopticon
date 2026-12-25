@@ -1,7 +1,7 @@
 #menu-screen, #end-screen {
   position: absolute;
   background-color: black;
-  background-image: url("assets/images/main-menu.jpg");
+  background-image: url("../assets/images/main-menu.jpg");
   width: 100%;
   height: 100%;
   z-index: 100;
@@ -26,7 +26,7 @@
   padding: 1vw;
 }
 
-#menu-screen img, #end-screen img {
+#menu-screen > img, #end-screen > img {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -34,4 +34,64 @@
   object-fit: cover;
   pointer-events: none;
   z-index: -1;
+}
+
+#end-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6vw;
+  padding: 1.5vw 3vw 2vw;
+  background-color: rgba(38, 35, 58, 0.88);
+  border-radius: 2vw;
+  box-shadow: 0 0 2vw black, 0 0 2vw black inset;
+  text-align: center;
+}
+
+#end-summary h2 {
+  font-size: 3vw;
+  color: var(--air-color);
+  text-shadow: 0 0 1vw var(--air-color);
+}
+
+#end-summary p {
+  font-family: "Readex Pro";
+  font-size: 1.1vw;
+  margin-bottom: 0.6vw;
+}
+
+#end-summary h3 {
+  font-size: 1.5vw;
+  margin-top: 0.4vw;
+}
+
+#end-summary ul {
+  display: flex;
+  gap: 1.6vw;
+  padding: 0;
+  list-style: none;
+}
+
+#end-summary li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 5vw;
+}
+
+#end-summary li img {
+  width: 3vw;
+  height: 3vw;
+  object-fit: contain;
+}
+
+#end-summary li strong {
+  font-size: 2.2vw;
+  font-weight: normal;
+}
+
+#end-summary li span {
+  font-family: "Readex Pro";
+  font-size: 0.8vw;
+  opacity: 0.8;
 }

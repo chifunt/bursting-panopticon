@@ -16,18 +16,22 @@
 
   /* The key properties for fade transitions: */
   opacity: 0;
+  visibility: hidden; /* Keeps hidden choices out of keyboard focus */
   pointer-events: none; /* So clicks pass through when hidden. */
-  transition: opacity 0.2s ease-in-out; /* 0.5s fade animation */
+  transition: opacity 0.2s ease-in-out, visibility 0s linear 0.2s;
 }
 
 .event-popup.visible {
   display: flex;
   opacity: 1;
+  visibility: visible;
   pointer-events: auto; /* Restores clickability */
+  transition: opacity 0.2s ease-in-out, visibility 0s;
 }
 
-.event-popup img {
-  max-width: 40vw;
+.event-popup > img {
+  width: min(75%, 56vh);
+  flex-shrink: 0;
   border-radius: 2vw;
   box-shadow: 0.1vw 0.2vw 1vw black, 0 0 1vw black inset;
 }
@@ -41,8 +45,9 @@
   display: flex;
   flex-direction: column;
   gap: 1vw;
-  height: 20vw;
-  overflow-y: scroll;
+  flex: 1 1 20vw;
+  min-height: 4em;
+  overflow-y: auto;
   font-size: 1vw;
   background-color: var(--bg2-color);
   border-radius: 1vw;
@@ -57,7 +62,9 @@
 
 .event-buttons-container {
   display: flex;
+  justify-content: center;
   gap: 1vw;
+  flex-shrink: 0;
 }
 
 .event-popup button {
@@ -67,6 +74,10 @@
 
 .event-buttons-container button {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3vw;
   padding: 0.5vw 1vw;
   font-size: 2vw;
   cursor: pointer;
@@ -85,44 +96,55 @@
   border: 0.2vw var(--oil-color) solid;
 }
 
-/* 2. Style the ::after pseudo-element to show deductions */
-.event-buttons-container button::after {
-  content: attr(data-deductions); /* Use the data-deductions attribute */
-  position: absolute;
-  top: 100%; /* Position below the button */
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: rgba(0, 0, 0, 0.8); /* Tooltip background color */
-  color: #fff; /* Tooltip text color */
-  padding: 0.5vw;
-  border-radius: 0.5vw;
-  white-space: nowrap;
-  opacity: 0; /* Hidden by default */
-  pointer-events: none; /* Prevent mouse events */
-  transition: opacity 0.3s ease;
-  margin-top: 0.5vw; /* Space between button and tooltip */
-  font-size: 1.2vw;
-  z-index: 10;
+.event-buttons-container button:focus-visible,
+#markers-container [role="button"]:focus-visible {
+  outline: 0.2vw solid var(--oil-color);
+  outline-offset: 0.3vw;
 }
 
-.event-buttons-container button:not([data-deductions])::after,
-.event-buttons-container button[data-deductions=""]::after {
-  display: none;
+/* What a choice costs and gives, shown on the button itself */
+.choice-effects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2vw 0.7vw;
+  font-family: "Readex Pro";
+  font-size: 1.1vw;
 }
 
-/* Show the ::after tooltip on hover if data-deductions has text */
-.event-buttons-container button:hover::after {
-  opacity: 1;
+.effect {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  text-shadow: none;
 }
 
-.event-buttons-container button:disabled {
-  color: black; /* Define this variable */
-  box-shadow: black 0 0 1vw inset;
-  border: 0.2vw black solid;
+.effect img {
+  width: 1.4em;
+  height: 1.4em;
+  object-fit: contain;
 }
+
+.effect.gain {
+  color: var(--gain-color);
+}
+
+.effect.loss {
+  color: var(--loss-color);
+}
+
+.choice-locked {
+  font-family: "Readex Pro";
+  font-size: 0.95vw;
+  color: var(--oil-color);
+}
+
+.event-buttons-container button:disabled,
 .event-buttons-container button:disabled:hover {
-  color: black; /* Define this variable */
+  color: var(--text-color);
+  opacity: 0.6;
+  cursor: not-allowed;
   box-shadow: black 0 0 1vw inset;
-  border: 0.2vw black solid;
+  border: 0.2vw dashed #6e6a86;
   text-shadow: none;
 }

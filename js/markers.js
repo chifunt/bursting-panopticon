@@ -1,6 +1,7 @@
 // js/markers.js
 import { Game } from './game.js';
 import { AudioManager } from './audioManager.js';
+import { LOCATION_MARKER_MAP } from './eventsLocationMap.js';
 
 export const Markers = (() => {
   // List of marker IDs
@@ -15,6 +16,10 @@ export const Markers = (() => {
   // Initialize all markers to be hidden and set up listeners
   const init = () => {
     markers.forEach(markerId => {
+      const marker = document.getElementById(markerId);
+      const location = Object.keys(LOCATION_MARKER_MAP).find(key => LOCATION_MARKER_MAP[key] === markerId);
+      marker?.setAttribute('role', 'button');
+      marker?.setAttribute('aria-label', `Open the event in ${location}`);
       hideMarker(markerId);
       setupClickListener(markerId);
       setupHoverListener(markerId);
@@ -27,6 +32,7 @@ export const Markers = (() => {
     if (marker) {
       marker.querySelector('.pin').style.display = 'block';
       marker.querySelector('.pulse').style.display = 'block';
+      marker.tabIndex = 0;
       console.log(`Marker "${markerId}" is now visible.`);
 
       // Play 'pin-appear' sound effect
@@ -42,6 +48,7 @@ export const Markers = (() => {
     if (marker) {
       marker.querySelector('.pin').style.display = 'none';
       marker.querySelector('.pulse').style.display = 'none';
+      marker.removeAttribute('tabindex');
       console.log(`Marker "${markerId}" is now hidden.`);
     } else {
       console.warn(`Marker "${markerId}" does not exist.`);
@@ -58,6 +65,13 @@ export const Markers = (() => {
 
         // Handle marker click
         handleMarkerClick(markerId);
+      });
+      // Keyboard players can open a waiting marker with Enter or Space
+      marker.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          marker.click();
+        }
       });
     } else {
       console.warn(`Marker "${markerId}" does not exist.`);

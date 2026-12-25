@@ -1,3 +1,5 @@
+import { Utils } from './utils.js';
+
 export const Resources = (() => {
   const resources = {
     water: 50,
@@ -30,6 +32,7 @@ export const Resources = (() => {
     }
 
     if (resources.hasOwnProperty(name)) {
+      const previous = resources[name];
       resources[name] += amount;
       // Prevent negative values
       if (resources[name] < 0) resources[name] = 0;
@@ -37,6 +40,7 @@ export const Resources = (() => {
       const MAX_RESOURCE_VALUE = 1000;
       if (resources[name] > MAX_RESOURCE_VALUE) resources[name] = MAX_RESOURCE_VALUE;
       updateDOM(name, resources[name]);
+      Utils.flashChange(document.getElementById(`resource-${name}`), resources[name] - previous);
     } else {
       console.warn(`Resource "${name}" does not exist.`);
     }

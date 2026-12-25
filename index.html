@@ -16,10 +16,10 @@
 <body>
   <img src="assets/images/background.jpg" alt="" id="background">
   <div id="game-container">
-    <img src="assets/images/map.png" alt="The map" draggable="false">
     <div id="daytime-container">
       <p id="current-day">DAY 1</p>
       <p id="current-time">00:00</p>
+      <p id="decision-hint" aria-live="polite"></p>
     </div>
     <div id="resources-container">
       <h2>GOVERNMENT STOCKPILE</h2>
@@ -51,43 +51,46 @@
     </div>
     <div id="reputations-container">
       <h2>REPUTATIONS</h2>
-      <div class="reputation-container">
-        <img src="assets/images/bubble_air.png" alt="" draggable="false">
+      <div class="reputation-container" data-tooltip="Air Bubbles">
+        <img src="assets/images/bubble_air.png" alt="Air Bubbles" draggable="false">
         <p id="reputation-air">0</p>
       </div>
-      <div class="reputation-container">
-        <img src="assets/images/bubble_oil.png" alt="" draggable="false">
+      <div class="reputation-container" data-tooltip="Oil Bubbles">
+        <img src="assets/images/bubble_oil.png" alt="Oil Bubbles" draggable="false">
         <p id="reputation-oil">0</p>
       </div>
-      <div class="reputation-container">
-        <img src="assets/images/bubble_gas.png" alt="" draggable="false">
+      <div class="reputation-container" data-tooltip="Gas Bubbles">
+        <img src="assets/images/bubble_gas.png" alt="Gas Bubbles" draggable="false">
         <p id="reputation-gas">100</p>
       </div>
-      <div class="reputation-container">
-        <img src="assets/images/bubble_cavitation.png" alt="" draggable="false">
+      <div class="reputation-container" data-tooltip="Cavitation Bubbles">
+        <img src="assets/images/bubble_cavitation.png" alt="Cavitation Bubbles" draggable="false">
         <p id="reputation-cavitation">100</p>
       </div>
     </div>
-    <div id="markers-container">
-      <div id="pin-capital">
-        <div class="pin"></div>
-        <div class="pulse"></div>
-      </div>
-      <div id="pin-air">
-        <div class="pin"></div>
-        <div class="pulse"></div>
-      </div>
-      <div id="pin-oil">
-        <div class="pin"></div>
-        <div class="pulse"></div>
-      </div>
-      <div id="pin-cavitation">
-        <div class="pin"></div>
-        <div class="pulse"></div>
-      </div>
-      <div id="pin-gas">
-        <div class="pin"></div>
-        <div class="pulse"></div>
+    <div id="map-frame">
+      <img src="assets/images/map.png" alt="The map" id="map" draggable="false">
+      <div id="markers-container">
+        <div id="pin-capital">
+          <div class="pin"></div>
+          <div class="pulse"></div>
+        </div>
+        <div id="pin-air">
+          <div class="pin"></div>
+          <div class="pulse"></div>
+        </div>
+        <div id="pin-oil">
+          <div class="pin"></div>
+          <div class="pulse"></div>
+        </div>
+        <div id="pin-cavitation">
+          <div class="pin"></div>
+          <div class="pulse"></div>
+        </div>
+        <div id="pin-gas">
+          <div class="pin"></div>
+          <div class="pulse"></div>
+        </div>
       </div>
     </div>
     <div class="event-popup">
@@ -116,6 +119,14 @@
   </div>
   <div id="end-screen">
     <img src="assets/images/main-menu.jpg" alt="end screen">
+    <div id="end-summary">
+      <h2>Five Days Have Passed</h2>
+      <p>The final state of Bullospolis under your rule.</p>
+      <h3>Government Stockpile</h3>
+      <ul id="end-resources"></ul>
+      <h3>Reputations</h3>
+      <ul id="end-reputations"></ul>
+    </div>
     <button>Finish</button>
   </div>
   <div class="vignette"></div>

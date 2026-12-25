@@ -11,6 +11,7 @@
   gap: 0.5vw;
   padding: 1vw;
   box-shadow: 0 0 1vw black, 0 0 1vw black inset;
+  z-index: 1;
 }
 
 #resources-container {
@@ -70,4 +71,66 @@
 
 .resource-container:hover::after, .reputation-container:hover::after {
   opacity: 1;
+}
+
+/* Reputations sit on the right edge, so their labels open to the left */
+.reputation-container::after {
+  left: auto;
+  right: 100%;
+  margin-left: 0;
+  margin-right: 0.5vw;
+}
+
+/* Brief feedback when a decision changes a value */
+.resource-container p, .reputation-container p {
+  position: relative;
+}
+
+.resource-container p.gain, .reputation-container p.gain {
+  animation: meter-gain 1.4s ease-out;
+}
+
+.resource-container p.loss, .reputation-container p.loss {
+  animation: meter-loss 1.4s ease-out;
+}
+
+.resource-container p.gain::after, .resource-container p.loss::after,
+.reputation-container p.gain::after, .reputation-container p.loss::after {
+  content: attr(data-delta);
+  position: absolute;
+  left: 100%;
+  top: -0.3em;
+  margin-left: 0.2em;
+  font-size: 0.6em;
+  white-space: nowrap;
+  opacity: 0;
+  animation: delta-float 1.4s ease-out;
+}
+
+.reputation-container p.gain::after, .reputation-container p.loss::after {
+  left: auto;
+  right: 100%;
+  margin: 0 0.2em 0 0;
+}
+
+.resource-container p.gain::after, .reputation-container p.gain::after {
+  color: var(--gain-color);
+}
+
+.resource-container p.loss::after, .reputation-container p.loss::after {
+  color: var(--loss-color);
+}
+
+@keyframes meter-gain {
+  0%, 30% { color: var(--gain-color); text-shadow: 0 0 0.8vw var(--gain-color); }
+}
+
+@keyframes meter-loss {
+  0%, 30% { color: var(--loss-color); text-shadow: 0 0 0.8vw var(--loss-color); }
+}
+
+@keyframes delta-float {
+  0% { opacity: 1; transform: translateY(0.4em); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-0.6em); }
 }

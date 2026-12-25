@@ -1,0 +1,242 @@
+/* Portrait screens (phones, tablets held upright): stack clock, map and panels */
+@media (max-aspect-ratio: 1/1) {
+  #game-container {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    justify-items: center;
+    align-items: center;
+    gap: 3vw;
+    padding: 4vw 3vw;
+  }
+
+  div#daytime-container {
+    position: static;
+    grid-row: 1;
+    justify-self: stretch;
+    width: auto;
+  }
+
+  #current-day {
+    font-size: clamp(2.2rem, 12vw, 5rem);
+    line-height: 1;
+  }
+
+  #current-time {
+    font-size: clamp(1.3rem, 6vw, 2.6rem);
+    line-height: 1.1;
+  }
+
+  #decision-hint {
+    font-size: clamp(0.9rem, 3.8vw, 1.4rem);
+  }
+
+  #map-frame {
+    --map-w: 96vw;
+    grid-row: 2;
+  }
+
+  #markers-container {
+    --pin-u: clamp(8px, 2.6vw, 16px);
+  }
+
+  #resources-container,
+  #reputations-container {
+    position: static;
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 1.5vw 2vw;
+    padding: 2.5vw 3vw;
+    border-radius: 3vw;
+  }
+
+  #resources-container {
+    grid-row: 3;
+  }
+
+  #reputations-container {
+    grid-row: 4;
+  }
+
+  #resources-container h2,
+  #reputations-container h2 {
+    flex-basis: 100%;
+    font-size: clamp(0.9rem, 3.8vw, 1.4rem);
+  }
+
+  .reputation-container {
+    flex-direction: row;
+  }
+
+  .resource-container img,
+  .reputation-container img {
+    max-width: none;
+    width: clamp(24px, 7.5vw, 44px);
+  }
+
+  .resource-container p,
+  .reputation-container p {
+    font-size: clamp(1.1rem, 5.2vw, 2rem);
+  }
+
+  .reputation-container p.gain::after,
+  .reputation-container p.loss::after {
+    left: 100%;
+    right: auto;
+    margin: 0 0 0 0.2em;
+  }
+
+  .resource-container::after,
+  .reputation-container::after {
+    display: none;
+  }
+
+  .event-popup {
+    inset: 3vw;
+    width: auto;
+    height: auto;
+    padding: 4vw;
+    gap: 3vw;
+    border-radius: 5vw;
+    border-width: 1vw;
+  }
+
+  .event-popup > img {
+    width: min(100%, 50vh);
+    border-radius: 3vw;
+  }
+
+  .event-popup h2 {
+    font-size: clamp(1.4rem, 6.5vw, 2.6rem);
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .event-text-container {
+    flex-basis: auto;
+    gap: 3vw;
+    padding: 3vw;
+    border-radius: 3vw;
+  }
+
+  .event-text-container p {
+    font-size: clamp(0.95rem, 4vw, 1.35rem);
+    line-height: 1.45;
+  }
+
+  .event-buttons-container {
+    flex-direction: column;
+    align-self: stretch;
+    gap: 2.5vw;
+  }
+
+  .event-buttons-container button,
+  .event-buttons-container button:hover,
+  .event-buttons-container button:disabled {
+    min-height: 48px;
+    padding: 2.5vw 3vw;
+    font-size: clamp(1.15rem, 5.2vw, 1.9rem);
+    border-width: 2px;
+    border-radius: 2.5vw;
+  }
+
+  .event-buttons-container button {
+    gap: 1vw;
+  }
+
+  .choice-effects {
+    gap: 1vw 3vw;
+    font-size: clamp(0.85rem, 3.6vw, 1.2rem);
+  }
+
+  .choice-locked {
+    font-size: clamp(0.85rem, 3.6vw, 1.2rem);
+  }
+
+  #menu-screen,
+  #end-screen {
+    gap: 4vw;
+    padding: 6vw;
+    font-size: clamp(1.4rem, 7vw, 3rem);
+    text-align: center;
+  }
+
+  #menu-screen button,
+  #end-screen button {
+    padding: 0.3em 1.2em;
+    border-width: 2px;
+    border-radius: 3vw;
+  }
+
+  #end-summary {
+    gap: 2vw;
+    padding: 5vw 4vw;
+    border-radius: 5vw;
+  }
+
+  #end-summary h2 {
+    font-size: clamp(1.5rem, 7vw, 2.6rem);
+  }
+
+  #end-summary p {
+    font-size: clamp(0.9rem, 3.8vw, 1.3rem);
+  }
+
+  #end-summary h3 {
+    font-size: clamp(1rem, 4.4vw, 1.6rem);
+  }
+
+  #end-summary ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2vw 4vw;
+  }
+
+  #end-summary li {
+    min-width: 14vw;
+  }
+
+  #end-summary li img {
+    width: clamp(28px, 8vw, 48px);
+    height: clamp(28px, 8vw, 48px);
+  }
+
+  #end-summary li strong {
+    font-size: clamp(1.2rem, 5.5vw, 2rem);
+  }
+
+  #end-summary li span {
+    font-size: clamp(0.7rem, 2.8vw, 1rem);
+  }
+}
+
+/* Short landscape screens (phones on their side): give the event more room */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .event-popup {
+    width: 64%;
+    height: 94%;
+    padding: 1.2vw 2vw;
+  }
+
+  .event-popup > img {
+    width: min(50%, 44vh);
+  }
+
+  .event-text-container p {
+    font-size: 1.7vw;
+  }
+
+  .event-buttons-container button {
+    font-size: 2.2vw;
+  }
+
+  .choice-effects,
+  .choice-locked {
+    font-size: 1.5vw;
+  }
+
+  #decision-hint {
+    font-size: 1.6vw;
+  }
+}

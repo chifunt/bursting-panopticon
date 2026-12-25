@@ -30,21 +30,19 @@ export const Events = (() => {
     ];
 
     try {
-      for (const filePath of dayFiles) {
+      const days = await Promise.all(dayFiles.map(async (filePath) => {
         const response = await fetch(filePath);
         if (!response.ok) {
           throw new Error(`Failed to load ${filePath}: ${response.statusText}`);
         }
-        const dayData = await response.json();
-
-        // Merge each day's events into the master list
-        const transformedEvents = dayData.events.map((evt, index) =>
-          transformJsonEvent(evt, index, dayData.day)
-        );
-        eventList = eventList.concat(transformedEvents);
-
         Utils.log(`Loaded events from ${filePath}`);
-      }
+        return response.json();
+      }));
+
+      // Merge each day's events into the master list (in day order)
+      eventList = days.flatMap(dayData =>
+        dayData.events.map((evt, index) => transformJsonEvent(evt, index, dayData.day))
+      );
 
       Utils.log('All day JSON files loaded and transformed.');
     } catch (error) {
@@ -62,6 +60,7 @@ export const Events = (() => {
       day: dayNumber,
       time: jsonEvent.time,
       markerId,
+      location: jsonEvent.location || 'The Capital',
       title: jsonEvent.title,
       imageSrc: jsonEvent.image,
       soundSrc: jsonEvent.sound || null,
@@ -74,32 +73,20 @@ export const Events = (() => {
 
   // Transform JSON button to internal structure
   const transformJsonButton = (jsonButton) => {
-    let deductionsText = '';
-
-    // Extract resource deductions (amount < 0)
-    if (jsonButton.outcomes && jsonButton.outcomes.resources && jsonButton.outcomes.reputation) {
-      const deductions = [];
-      const sortedResources = Object.entries(jsonButton.outcomes.resources).sort(([, amountA], [, amountB]) => amountA - amountB);
-      const sortedRep = Object.entries(jsonButton.outcomes.reputation).sort(([, amountA], [, amountB]) => amountA - amountB);
-      for (const [resName, amount] of sortedResources) {
-        if (amount != 0) {
-          const resourceDisplayName = resName.charAt(0).toUpperCase() + resName.slice(1);
-          deductions.push(`${resourceDisplayName}: ${amount > 0 ? "+" : " "}${amount}`);
-        }
-      }
-      for (const [repName, amount] of sortedRep) {
-        if (amount != 0) {
-          const repDisplayName = repName.charAt(0).toUpperCase() + repName.slice(1);
-          deductions.push(`${repDisplayName} Reputation: ${amount > 0 ? "+" : " "}${amount}`);
-        }
-      }
-      deductionsText = deductions.join(', '); // e.g., "Water: -5, Oil: -5"
+    // Visible consequences: resource changes first, then reputation (costs before gains)
+    const effects = [];
+    const outcomes = jsonButton.outcomes || {};
+    for (const kind of ['resources', 'reputation']) {
+      Object.entries(outcomes[kind] || {})
+        .filter(([, amount]) => amount !== 0)
+        .sort(([, amountA], [, amountB]) => amountA - amountB)
+        .forEach(([name, amount]) => effects.push({ kind, name, amount }));
     }
 
     return {
       text: jsonButton.text,
       requires: jsonButton.requires || {},
-      deductions: deductionsText, // Add deductionsText to the button object
+      effects,
       action: () => {
         if (jsonButton.outcomes) {
           const { resources, reputation, flags } = jsonButton.outcomes;
@@ -164,20 +151,13 @@ export const Events = (() => {
     );
   };
 
-  // Find events for a marker
-  const getEventByMarker = (markerId) => {
-    return eventList.find(
-      e => e.markerId === markerId && !e.triggered && checkDependencies(e)
-    );
-  };
-
   // Show event popup
   const showEvent = (event) => {
     if (event.triggered) return;
 
     // Set fallback image if the original fails
     eventImage.onerror = function () {
-      if (this.src !== window.location.origin + '/' + DEFAULT_IMAGE_SRC) {
+      if (!this.src.endsWith(DEFAULT_IMAGE_SRC)) {
         this.src = DEFAULT_IMAGE_SRC;
       }
     };
@@ -198,24 +178,29 @@ export const Events = (() => {
 
     // Clear and populate buttons container
     eventButtonsContainer.innerHTML = '';
+    let resolved = false;
     event.buttons.forEach(btn => {
       const buttonElem = document.createElement('button');
-      buttonElem.innerText = btn.text;
+      const label = document.createElement('span');
+      label.className = 'choice-text';
+      label.innerText = btn.text;
+      buttonElem.appendChild(label);
 
-      // Set data-deductions attribute if deductions exist
-      if (btn.deductions) {
-        buttonElem.setAttribute('data-deductions', btn.deductions);
+      // Show the choice's consequences on the button itself (works without hover)
+      if (btn.effects.length > 0) {
+        buttonElem.appendChild(createEffectsElement(btn.effects));
       }
 
       // Check if requirements are met
       const isEnabled = checkButtonRequirements(btn.requires);
       buttonElem.disabled = !isEnabled;
 
-      // If the button is disabled, set a data-tooltip explaining why
+      // If the button is disabled, explain why on the button
       if (!isEnabled) {
-        const tooltipText = generateRequirementsTooltip(btn.requires);
-        buttonElem.setAttribute('data-tooltip', tooltipText);
-        // Optionally, add a CSS class for styling disabled buttons
+        const reason = document.createElement('span');
+        reason.className = 'choice-locked';
+        reason.innerText = generateRequirementsTooltip(btn.requires);
+        buttonElem.appendChild(reason);
         buttonElem.classList.add('disabled-button');
       }
 
@@ -229,8 +214,13 @@ export const Events = (() => {
         AudioManager.playSound('click');
       });
 
-      // Add the action
-      buttonElem.addEventListener('click', btn.action);
+      // Add the action (a decision can only be made once)
+      buttonElem.addEventListener('click', () => {
+        if (resolved) return;
+        resolved = true;
+        eventButtonsContainer.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        btn.action();
+      });
       eventButtonsContainer.appendChild(buttonElem);
     });
 
@@ -249,16 +239,11 @@ export const Events = (() => {
 
   // Hide event popup
   const hideEventPopup = () => {
+    if (eventPopup.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     eventPopup.classList.remove('visible');
     Utils.log('Event popup hidden.');
-  };
-
-  // Marker click -> show event
-  const handleMarkerEvent = (markerId) => {
-    const event = getEventByMarker(markerId);
-    if (event) {
-      showEvent(event);
-    }
   };
 
   /**
@@ -315,7 +300,7 @@ export const Events = (() => {
       for (const [resName, amount] of Object.entries(requires.resources)) {
         if (Resources.getResource(resName) < amount) {
           const resourceDisplayName = resName.charAt(0).toUpperCase() + resName.slice(1);
-          unmet.push(`${resourceDisplayName}: ${amount} required`);
+          unmet.push(`${amount} ${resourceDisplayName} (have ${Resources.getResource(resName)})`);
         }
       }
     }
@@ -325,7 +310,7 @@ export const Events = (() => {
       for (const [repName, amount] of Object.entries(requires.reputation)) {
         if (Reputations.getReputation(repName) < amount) {
           const reputationDisplayName = repName.charAt(0).toUpperCase() + repName.slice(1);
-          unmet.push(`${reputationDisplayName}: ${amount} required`);
+          unmet.push(`${amount} ${reputationDisplayName} reputation (have ${Reputations.getReputation(repName)})`);
         }
       }
     }
@@ -341,7 +326,32 @@ export const Events = (() => {
     }
 
     // Combine all unmet requirements into a single string
-    return unmet.join(', ');
+    return `Needs ${unmet.join(', ')}`;
+  };
+
+  /**
+   * Helper function to render a choice's resource/reputation changes as icons
+   */
+  const createEffectsElement = (effects) => {
+    const container = document.createElement('span');
+    container.className = 'choice-effects';
+    effects.forEach(({ kind, name, amount }) => {
+      const displayName = name.charAt(0).toUpperCase() + name.slice(1);
+      const signed = `${amount > 0 ? '+' : '\u2212'}${Math.abs(amount)}`;
+      const effect = document.createElement('span');
+      effect.className = `effect ${amount > 0 ? 'gain' : 'loss'}`;
+      effect.title = kind === 'resources'
+        ? `${displayName} ${signed}`
+        : `${displayName} Bubbles reputation ${signed}`;
+
+      const icon = document.createElement('img');
+      icon.src = kind === 'resources' ? `assets/images/${name}.png` : `assets/images/bubble_${name}.png`;
+      icon.alt = kind === 'resources' ? displayName : `${displayName} reputation`;
+      icon.draggable = false;
+      effect.append(icon, signed);
+      container.appendChild(effect);
+    });
+    return container;
   };
 
   // Expose methods
@@ -349,7 +359,6 @@ export const Events = (() => {
     init,
     showEvent,
     hideEventPopup,
-    getEventByTime,
-    handleMarkerEvent
+    getEventByTime
   };
 })();

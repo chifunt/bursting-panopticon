@@ -1,3 +1,5 @@
+import { Utils } from './utils.js';
+
 export const Reputations = (() => {
   const reputations = {
     air: 0,
@@ -29,6 +31,7 @@ export const Reputations = (() => {
     }
 
     if (reputations.hasOwnProperty(name)) {
+      const previous = reputations[name];
       reputations[name] += amount;
       // Prevent negative values
       // if (reputations[name] < 0) reputations[name] = 0;
@@ -36,6 +39,7 @@ export const Reputations = (() => {
       const MAX_REPUTATION_VALUE = 1000;
       if (reputations[name] > MAX_REPUTATION_VALUE) reputations[name] = MAX_REPUTATION_VALUE;
       updateDOM(name, reputations[name]);
+      Utils.flashChange(document.getElementById(`reputation-${name}`), reputations[name] - previous);
     } else {
       console.warn(`Reputation "${name}" does not exist.`);
     }

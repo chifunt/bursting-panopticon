@@ -10,8 +10,12 @@ export const Game = (() => {
   const debugMode = true;
   Utils.setDebugMode(debugMode);
 
+  // The event whose marker is currently waiting on the map
+  let pendingEvent = null;
+  const decisionHint = document.getElementById('decision-hint');
+
   // Initialize game state
-  const init = () => {
+  const init = async () => {
     Utils.log('Game initialized.');
 
     // Initialize Resources and Reputations in the DOM
@@ -23,8 +27,8 @@ export const Game = (() => {
     // Initialize Markers
     Markers.init();
 
-    // Initialize Events
-    Events.init();
+    // Initialize Events (wait for the day data so no early event is skipped)
+    await Events.init();
 
     // Start the game time
     TimeManager.startTime();
@@ -41,7 +45,9 @@ export const Game = (() => {
     // Check if there's an event at the current day and time
     const event = Events.getEventByTime(day, time);
     if (event) {
+      pendingEvent = event;
       Markers.showMarker(event.markerId);
+      decisionHint.innerText = `${event.location} awaits you. Select the pin on the map.`;
       Utils.log(`Marker "${event.markerId}" displayed at ${time} on Day ${day}.`);
 
       // STOP the time here so the player can't ignore the marker
@@ -51,8 +57,13 @@ export const Game = (() => {
 
   // Handle marker click events to show associated events
   const handleMarkerClick = (markerId) => {
+    // Only the marker of the scheduled event opens it
+    if (!pendingEvent || pendingEvent.markerId !== markerId) return;
+    const event = pendingEvent;
+    pendingEvent = null;
+    decisionHint.innerText = '';
     Markers.hideMarker(markerId);
-    Events.handleMarkerEvent(markerId);
+    Events.showEvent(event);
   };
 
   // Expose methods
