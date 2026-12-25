@@ -26,10 +26,6 @@
     line-height: 1.1;
   }
 
-  #decision-hint {
-    font-size: clamp(0.9rem, 3.8vw, 1.4rem);
-  }
-
   #map-frame {
     --map-w: 96vw;
     grid-row: 2;
@@ -234,9 +230,5 @@
   .choice-effects,
   .choice-locked {
     font-size: 1.5vw;
-  }
-
-  #decision-hint {
-    font-size: 1.6vw;
   }
 }

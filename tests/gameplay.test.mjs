@@ -100,12 +100,13 @@ test('a waiting marker names its location and is the only one that can be opened
   await begin(page);
   await waitingPin(page).first().waitFor();
   assert.equal(await waitingPin(page).count(), 1);
-  assert.match(await page.locator('#decision-hint').innerText(), /The Capital awaits you/);
+  assert.equal(await page.locator('#pin-capital').getAttribute('aria-label'), 'Open the event in The Capital');
+  // No on-screen "… awaits you" line beside the clock.
+  assert.ok(!(await page.locator('body').innerText()).includes('awaits you'));
   // Keyboard players can reach and open it.
   await page.locator('#pin-capital').focus();
   await page.keyboard.press('Enter');
   await page.locator('.event-popup.visible').waitFor();
-  assert.equal(await page.locator('#decision-hint').innerText(), '');
   await context.close();
 });
 

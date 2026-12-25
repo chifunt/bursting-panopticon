@@ -12,7 +12,6 @@ export const Game = (() => {
 
   // The event whose marker is currently waiting on the map
   let pendingEvent = null;
-  const decisionHint = document.getElementById('decision-hint');
 
   // Initialize game state
   const init = async () => {
@@ -47,7 +46,6 @@ export const Game = (() => {
     if (event) {
       pendingEvent = event;
       Markers.showMarker(event.markerId);
-      decisionHint.innerText = `${event.location} awaits you. Select the pin on the map.`;
       Utils.log(`Marker "${event.markerId}" displayed at ${time} on Day ${day}.`);
 
       // STOP the time here so the player can't ignore the marker
@@ -61,7 +59,6 @@ export const Game = (() => {
     if (!pendingEvent || pendingEvent.markerId !== markerId) return;
     const event = pendingEvent;
     pendingEvent = null;
-    decisionHint.innerText = '';
     Markers.hideMarker(markerId);
     Events.showEvent(event);
   };

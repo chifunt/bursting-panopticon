@@ -15,11 +15,3 @@ div#daytime-container {
 #current-time {
   font-size: 4vw;
 }
-
-#decision-hint {
-  min-height: 1.6em;
-  font-family: "Readex Pro";
-  font-size: 1.1vw;
-  color: var(--oil-color);
-  text-shadow: 0 0 0.6vw black;
-}
